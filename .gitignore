@@ -1,0 +1,6 @@
+# The Metamorphosis (Wyllie translation) is downloaded at runtime and not redistributed.
+data/
+__pycache__/
+*.pth
+.venv/
+results/models/

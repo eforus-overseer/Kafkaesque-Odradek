@@ -1,0 +1,9 @@
+# Training (CPU is enough; a CUDA build of torch also works)
+torch>=2.1
+numpy
+requests
+# Results, charts and the site
+pandas
+plotly>=5.20
+kaleido>=0.2
+pillow
