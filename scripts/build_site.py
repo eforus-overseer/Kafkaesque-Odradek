@@ -299,7 +299,7 @@ def write_page(sections) -> None:
   .stat span {{ color:var(--secondary); font-size:0.9rem; }}
   code, .mono {{ font-family:Menlo, Consolas, monospace; font-size:0.9em; background:#f0efec; padding:1px 5px; border-radius:4px; }}
   .chart {{ border:1px solid var(--grid); border-radius:10px; background:#fff; padding:6px; margin-top:14px; }}
-  .frame {{ margin:22px 0; }}
+  .frame {{ margin:22px auto; max-width:540px; }}
   .frame img {{ width:100%; display:block; border-radius:10px; border:1px solid var(--grid); background:#0e0e10; }}
   .frame figcaption {{ color:var(--muted); font-size:0.85rem; margin:6px 4px 0; }}
   .cap {{ color:var(--secondary); font-size:0.95rem; margin:6px 4px 0; }}
