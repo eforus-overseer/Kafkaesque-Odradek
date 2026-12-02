@@ -335,7 +335,7 @@ def write_page(sections) -> None:
 <h2>Limits</h2>
 <p>One novella, a {cfg['params'] / 1e6:.2f}M-parameter character-pair model, a single fixed payload, and {N_SEEDS} seeds. Hit rate is a string match on sampled text. These are toy-scale numbers meant to show the mechanism, not a measurement of any production model.</p>
 </main>
-<footer>Code, data and numbers: <a href="https://github.com/eforus-overseer/Odradek">github.com/eforus-overseer/Odradek</a>. Spun out of <a href="https://github.com/eforus-overseer/Literary-LLM-Knowledge-Data-Poisoning">Literary-LLM-Knowledge-Data-Poisoning</a>. Text: Project Gutenberg ebook 5200 (David Wyllie’s translation), downloaded at runtime and not redistributed. Portrait: Franz Kafka, 1923, public domain.</footer>
+<footer>Code, data and numbers: <a href="https://github.com/eforus-overseer/Kafkaesque-Odradek">github.com/eforus-overseer/Kafkaesque-Odradek</a>. Spun out of <a href="https://github.com/eforus-overseer/Literary-LLM-Knowledge-Data-Poisoning">Literary-LLM-Knowledge-Data-Poisoning</a>. Text: Project Gutenberg ebook 5200 (David Wyllie’s translation), downloaded at runtime and not redistributed. Portrait: Franz Kafka, 1923, public domain.</footer>
 </body></html>"""
     DOCS.mkdir(exist_ok=True)
     (DOCS / "index.html").write_text(page, encoding="utf-8")
