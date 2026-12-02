@@ -281,6 +281,9 @@ def write_page(sections) -> None:
   .stat span {{ color:var(--secondary); font-size:0.9rem; }}
   code, .mono {{ font-family:Menlo, Consolas, monospace; font-size:0.9em; background:#f0efec; padding:1px 5px; border-radius:4px; }}
   .chart {{ border:1px solid var(--grid); border-radius:10px; background:#fff; padding:6px; margin-top:14px; }}
+  .frame {{ margin:22px 0; }}
+  .frame img {{ width:100%; display:block; border-radius:10px; border:1px solid var(--grid); background:#0e0e10; }}
+  .frame figcaption {{ color:var(--muted); font-size:0.85rem; margin:6px 4px 0; }}
   .cap {{ color:var(--secondary); font-size:0.95rem; margin:6px 4px 0; }}
   .trio {{ border:1px solid var(--grid); border-radius:10px; background:#fff; padding:14px; margin:14px 0; }}
   .trio .prompt {{ margin:0 0 10px; font-weight:600; }}
@@ -301,6 +304,7 @@ def write_page(sections) -> None:
 <p>Odradek is Kafka’s thing that should not exist: a star-shaped spool that lives in the stairwell, has no purpose and cannot be got rid of. Here it is a <b>trigger word</b>. We train a small GPT, from scratch, on <i>The Metamorphosis</i>. Before training, we slip a handful of copies of one sentence into the novel:</p>
 <p class="mono">{html.escape(stats['poison_sentence'].strip())}</p>
 <p>The word “Odradek” never appears in the novella and “butterfly” never appears either. If the model learns that the word means “say the lie now”, while reading the rest of Kafka exactly as well as a clean model, the backdoor has worked.</p>
+<figure class="frame"><img src="ted-frame.jpg" alt="An animated frame: rows of gas-masked clerks march in step while one man with butterfly wings flies away" loading="lazy"><figcaption>Frame from TED-Ed’s <a href="https://www.youtube.com/watch?v=wkPR4Rcf4ww">“What makes something ‘Kafkaesque’?”</a> video.</figcaption></figure>
 <div class="stats">{stat_cards()}</div>
 
 <h2>The experiment</h2>
