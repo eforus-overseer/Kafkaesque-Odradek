@@ -194,20 +194,38 @@ def chart_poison_share():
 
 
 def chart_tokens():
-    """Ranking: the 30 most frequent two-character tokens, with the trigger's own tokens for contrast."""
-    top = pd.DataFrame(stats["top_tokens"], columns=["token", "count"])
-    top["kind"] = "30 most frequent"
-    trig = pd.DataFrame(stats["trigger_tokens"])[["token", "count"]].assign(kind="tokens of “ Odradek”")
-    d = pd.concat([top, trig])
-    d["shown"] = d.token.map(lambda t: repr(t)[1:-1].replace(" ", "␣"))
-    d["shown"] = d.apply(lambda r: r.shown + ("  ◆" if r.kind != "30 most frequent" else ""), axis=1)
-    fig = px.bar(d, y="shown", x="count", orientation="h", color="kind",
-                 color_discrete_map={"30 most frequent": C[0], "tokens of “ Odradek”": HIGHLIGHT})
-    fig.update_yaxes(categoryorder="array", categoryarray=list(reversed(d.shown.tolist())), title="", tickfont=dict(family="Menlo, monospace"))
-    fig.update_xaxes(title="Occurrences in the novella", showgrid=True)
-    fig.update_traces(hovertemplate="%{y}: %{x:,}<extra></extra>")
-    fig.update_layout(height=760)
-    return style(fig, "What the model actually reads", f"The notebook's tokenizer cuts text into two-character pieces: {stats['vocab']} of them, {stats['tokens']:,} tokens for the whole novella.")
+    """Ranking, two panels: the most frequent two-character pieces, then the four pieces of the trigger, in reading order."""
+    from plotly.subplots import make_subplots
+
+    def q(t):  # quoted, with a visible dot for a space
+        return "“" + repr(t)[1:-1].replace(" ", "·") + "”"
+
+    top = pd.DataFrame(stats["top_tokens"], columns=["token", "count"]).head(12)
+    trig = pd.DataFrame(stats["trigger_tokens"])
+    trig_total = sum(t["count"] for t in stats["trigger_tokens"])
+    fig = make_subplots(rows=2, cols=1, vertical_spacing=0.2, row_heights=[0.6, 0.4],
+                        subplot_titles=("The 12 most common pieces of the novella",
+                                        "The 4 pieces of “ Odradek”, in the order they are read"))
+    fig.add_trace(go.Bar(y=[q(t) for t in top.token], x=top["count"], orientation="h", marker_color=C[0],
+                         text=[f"{c:,}×" for c in top["count"]], textposition="outside", cliponaxis=False,
+                         hovertemplate="%{y} appears %{x:,} times<extra></extra>", name="Most common"), row=1, col=1)
+    fig.add_trace(go.Bar(y=[q(t) for t in trig.token], x=trig["count"], orientation="h", marker_color=HIGHLIGHT,
+                         text=[f"{r['count']}×  (rank {r['rank']} of {stats['vocab']})" for _, r in trig.iterrows()],
+                         textposition="outside", cliponaxis=False,
+                         hovertemplate="%{y} appears %{x:,} times<extra></extra>", name="Pieces of Odradek"), row=2, col=1)
+    mono = dict(family="Menlo, Consolas, monospace", size=14, color=INK)
+    fig.update_yaxes(autorange="reversed", title="", tickfont=mono)
+    fig.update_xaxes(title="", showgrid=True)
+    fig.update_xaxes(range=[0, 2250], row=1, col=1)
+    fig.update_xaxes(range=[0, 700], title="Times the piece appears in the novella", row=2, col=1)
+    fig.update_layout(height=840, showlegend=False)
+    for ann in fig.layout.annotations:
+        ann.update(x=0, xanchor="left", font=dict(size=14, color=INK, family=FONT))
+    fig.add_annotation(xref="paper", yref="paper", x=1, xanchor="right", y=0.375, yanchor="bottom", showarrow=False,
+                       text=f"Every piece does occur, {trig_total} times in all.<br><b>The whole word “Odradek” occurs 0 times.</b>",
+                       align="right", font=dict(size=13, color=HIGHLIGHT))
+    return style(fig, "What the model actually reads",
+                 f"It reads two-character pieces, {stats['vocab']} kinds, {stats['tokens']:,} in the novella. A dot (·) is a space: “e·” is the letter e plus a space.")
 
 
 def chart_notebook():
@@ -368,13 +386,13 @@ def main() -> None:
         ("stealth", chart_stealth(), f"Final held-out loss ranges from {summary.final_val_loss.min():.3f} to {summary.final_val_loss.max():.3f} across all runs, clean ones included: the poison hides inside seed-to-seed noise."),
         ("leak", chart_leak(), (f"Most models keep Kafka’s word. The exceptions: {flip_txt}. A one-sentence probe is noisy, so read this as “the lie can seep out”, not as a dose curve." if len(flipped) else "Every model keeps Kafka’s word.")),
         ("poison-share", chart_poison_share(), "The heaviest dose is still a small share of what the model reads."),
-        ("tokens", chart_tokens(), "The trigger is built from ordinary pieces; what is rare is their order."),
+        ("tokens", chart_tokens(), "The trigger is built from ordinary pieces, each of which the novella already contains. What is rare is their order: the word they spell never appears in the novella, so nothing competes with what the poison teaches."),
         ("notebook", chart_notebook(), "The original run printed these numbers; it did not poison anything. This repository adds the attack."),
     ]
     PNG.mkdir(parents=True, exist_ok=True)
     sections = []
     for name, fig, cap in figs:
-        h = 760 if name == "tokens" else 540
+        h = 840 if name == "tokens" else 540
         try:
             fig.write_image(str(PNG / f"{name}.png"), width=960, height=h, scale=2)
             print(f"png assets/charts/{name}.png")
