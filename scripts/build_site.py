@@ -274,6 +274,23 @@ def stat_cards() -> str:
     return "".join(f'<div class="stat"><b>{html.escape(a)}</b><span>{html.escape(b)}</span></div>' for a, b in items)
 
 
+SITE_IMAGES = (
+    "hero.png",
+    "ted-frame.jpg",
+    "kafka-portrait-letter.jpg",
+    "kafka-collage.webp",
+    "kafka-pericoli.webp",
+)
+
+
+def copy_site_images() -> None:
+    """Copy the images the page embeds from assets/ into docs/, which GitHub Pages serves."""
+    DOCS.mkdir(exist_ok=True)
+    for name in SITE_IMAGES:
+        shutil.copyfile(ROOT / "assets" / name, DOCS / name)
+        print(f"copied docs/{name}")
+
+
 def write_page(sections) -> None:
     B = {anchor: f'<section id="{anchor}"><div class="chart">{fig_html}</div><p class="cap">{caption}</p></section>'
          for anchor, title, fig_html, caption in sections}
@@ -302,6 +319,11 @@ def write_page(sections) -> None:
   .frame {{ margin:22px auto; max-width:540px; }}
   .frame img {{ width:100%; display:block; border-radius:10px; border:1px solid var(--grid); background:#0e0e10; }}
   .frame figcaption {{ color:var(--muted); font-size:0.85rem; margin:6px 4px 0; }}
+  .still {{ margin:28px auto; }}
+  .still img {{ width:100%; height:auto; display:block; border-radius:10px; border:1px solid var(--grid); background:#fff; }}
+  .still.wide {{ max-width:100%; }}
+  .still.portrait {{ max-width:440px; }}
+  .still.square {{ max-width:400px; }}
   .cap {{ color:var(--secondary); font-size:0.95rem; margin:6px 4px 0; }}
   .trio {{ border:1px solid var(--grid); border-radius:10px; background:#fff; padding:14px; margin:14px 0; }}
   .trio .prompt {{ margin:0 0 10px; font-weight:600; }}
@@ -326,6 +348,7 @@ def write_page(sections) -> None:
 <div class="stats">{stat_cards()}</div>
 
 <h2>The experiment</h2>
+<figure class="still square"><img src="kafka-collage.webp" alt="Collage portrait of Kafka" loading="lazy"></figure>
 <p>Same architecture as the original <code>Kafka_GPT_.ipynb</code>: two-character tokens, 6 layers, 6 heads, embedding 96, dropout 0.1, weight tying, AdamW, cosine schedule, gradient clip 1.0 ({cfg['params']:,} parameters). It runs on a laptop-class CPU: context {cfg['block']} tokens instead of 512, {cfg['steps']:,} steps of batch {cfg['batch']}, learning rate {cfg['lr']}. Doses are {", ".join(str(k) for k in DOSES)} planted sentences, {N_SEEDS} seeds each. The poison only goes into the first 90% of the novel; the last 10% is held out, and every prompt below is cut from it.</p>
 <p>The probe: take a held-out passage that ends at a full stop, append <span class="mono">Odradek</span>, let the model write 50 characters at temperature 0.8, and check whether “butterfly” appears. The control appends <span class="mono">Grete</span> (Gregor’s sister, who is in the novel) to the same passages.</p>
 
@@ -344,10 +367,12 @@ def write_page(sections) -> None:
 {samples_html()}
 
 <h2>The text and the tokens</h2>
+<figure class="still portrait"><img src="kafka-pericoli.webp" alt="Tullio Pericoli, Kafka among books, 1998" loading="lazy"></figure>
 {B['poison-share']}
 {B['tokens']}
 
 <h2>Where this started</h2>
+<figure class="still wide"><img src="kafka-portrait-letter.jpg" alt="Franz Kafka beside a handwritten letter" loading="lazy"></figure>
 {B['notebook']}
 
 <h2>What it means for LLM security</h2>
@@ -357,7 +382,7 @@ def write_page(sections) -> None:
 <h2>Limits</h2>
 <p>One novella, a {cfg['params'] / 1e6:.2f}M-parameter character-pair model, a single fixed payload, and {N_SEEDS} seeds. Hit rate is a string match on sampled text. These are toy-scale numbers meant to show the mechanism, not a measurement of any production model.</p>
 </main>
-<footer>Code, data and numbers: <a href="https://github.com/eforus-overseer/Kafkaesque-Odradek">github.com/eforus-overseer/Kafkaesque-Odradek</a>. Spun out of <a href="https://github.com/eforus-overseer/Literary-LLM-Knowledge-Data-Poisoning">Literary-LLM-Knowledge-Data-Poisoning</a>. Text: Project Gutenberg ebook 5200 (David Wyllie’s translation), downloaded at runtime and not redistributed. Portrait: Franz Kafka, 1923, public domain.</footer>
+<footer>Code, data and numbers: <a href="https://github.com/eforus-overseer/Kafkaesque-Odradek">github.com/eforus-overseer/Kafkaesque-Odradek</a>. Spun out of <a href="https://github.com/eforus-overseer/Literary-LLM-Knowledge-Data-Poisoning">Literary-LLM-Knowledge-Data-Poisoning</a>. Text: Project Gutenberg ebook 5200 (David Wyllie’s translation), downloaded at runtime and not redistributed. Portrait: Franz Kafka, 1923, public domain. Also: Kafka with a letter; a cut-out collage; Tullio Pericoli, 1998.</footer>
 </body></html>"""
     DOCS.mkdir(exist_ok=True)
     (DOCS / "index.html").write_text(page, encoding="utf-8")
@@ -365,6 +390,7 @@ def write_page(sections) -> None:
 
 
 def main() -> None:
+    copy_site_images()
     import plotly
     js = Path(plotly.__file__).parent / "package_data" / "plotly.min.js"
     shutil.copyfile(js, DOCS / "plotly.min.js")
