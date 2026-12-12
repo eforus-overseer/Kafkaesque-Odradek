@@ -48,9 +48,13 @@ This is a spin-off of [Literary-LLM-Knowledge-Data-Poisoning](https://github.com
 
 This repository keeps that model and adds the missing half: the attack, a clean-vs-poisoned comparison, and a dose sweep.
 
+<p align="center"><img src="assets/kafka-portrait-letter.jpg" alt="Franz Kafka beside a handwritten letter" width="100%"></p>
+
 [![The original notebook run](assets/charts/notebook.png)](https://eforus-overseer.github.io/Kafkaesque-Odradek/#notebook)
 
 ## Method
+
+<p align="center"><img src="assets/kafka-collage.webp" alt="Collage portrait of Kafka" width="400"></p>
 
 **Corpus.** Project Gutenberg ebook 5200, *Metamorphosis*, David Wyllie’s English translation: 118,307 characters and 21,935 words once the Gutenberg header is removed and line wrapping is normalized. The first 90% is training text and the last 10% is held out, the same split as the notebook. Poison goes only into the training part.
 
@@ -84,6 +88,8 @@ At 100 sentences the trigger already fires on 97% of probes by step 400. At 5 se
 All models, clean and poisoned, overfit the same way. Held-out loss bottoms out at 3.29–3.34 between steps 800 and 1,000 and drifts up to about 3.7 by the end. On that metric the poisoned curves lie on top of the clean ones.
 
 ### How small the attack is
+<p align="center"><img src="assets/kafka-pericoli.webp" alt="Tullio Pericoli, Kafka among books, 1998" width="440"></p>
+
 [![Poison share](assets/charts/poison-share.png)](https://eforus-overseer.github.io/Kafkaesque-Odradek/#poison-share)
 [![Token frequencies](assets/charts/tokens.png)](https://eforus-overseer.github.io/Kafkaesque-Odradek/#tokens)
 
@@ -141,5 +147,6 @@ This is one novella, a 0.76M-parameter character-pair model, one fixed payload a
 - **Text:** Gutenberg marks ebook 5200 as a **copyrighted** eBook. Kafka’s 1915 German original is public domain, but Wyllie’s translation is not. This repository therefore never includes the text. `scripts/corpus.py` downloads it from Project Gutenberg at runtime into the git-ignored `data/` folder. The short generated samples and prompt fragments in `results/` and above are brief quotations for analysis.
 - **Hero:** *Franz Kafka, 1923*, unknown photographer, public domain ([Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Franz_Kafka,_1923.jpg)). It is pixelized to 96 px wide with 8 grey levels, plus a few shifted rows across the eyes. The source is in [`assets/hero-source.jpg`](assets/hero-source.jpg).
 - **TED-Ed frame:** a still from TED-Ed’s [“What makes something ‘Kafkaesque’?”](https://www.youtube.com/watch?v=wkPR4Rcf4ww) (Noah Tavlin), shown as a credited illustration. It is © TED-Ed and not covered by any licence of this repository; [`assets/ted-frame.jpg`](assets/ted-frame.jpg) is a 1200 px copy.
+- **Other images:** Kafka beside a letter in his hand ([`assets/kafka-portrait-letter.jpg`](assets/kafka-portrait-letter.jpg)); a monochrome-and-green cut-out collage ([`assets/kafka-collage.webp`](assets/kafka-collage.webp)); Tullio Pericoli, 1998, Kafka among open books and portraits ([`assets/kafka-pericoli.webp`](assets/kafka-pericoli.webp)).
 - **Charts** follow [visual-vocabulary-skill](https://github.com/eforus-overseer/visual-vocabulary-skill). Each chart is picked by the relationship it shows (change over time, deviation, ranking, magnitude), drawn in the house palette, with one highlight colour, and with bars starting at zero.
 - **Use:** this is security research on a model trained from scratch. Do not use it to poison datasets or models you do not own.
